@@ -103,6 +103,8 @@ class Bench:
             now=time.monotonic()
             f={k:clean(v) for k,v in f.items()}
             self.follow.feed(f,now)
+            if self.follow.hardware and self.state['mode']=='live' and f['source']=='HEBI SDK':
+                self.follow.port.send(self.follow,now,self.lease)
             q=np.array(f['position'],float)[ [f['name'].index(n) for n in N] ]
             complete=np.isfinite(q).all()
             if self.state['mode']!='sim':
@@ -187,20 +189,28 @@ class Bench:
             if stop.wait(2):return
             group=lookup.get_group_from_names([family],N)
             if group is None:raise RuntimeError('16 modules not found')
+            from position_port import provision
+            port=provision(hebi,lookup,group,family)
             group.feedback_frequency=100
             with self.lock:
                 if stop.is_set():return
                 self.group=group
+                self.follow.port=port
             while not stop.is_set():
                 f=group.get_next_feedback(timeout_ms=100)
                 if f is None:continue
+                received=time.monotonic()
                 packet={k:getattr(f,k).tolist() for k in ['position','velocity','effort','accelerometer','gyro','orientation','receive_time'] if getattr(f,k,None) is not None}
                 with self.lock:
                     if stop.is_set():return
+                    if time.monotonic()-received>.04:
+                        self.follow.stop("Delayed feedback")
+                        continue
                     self.push(dict(packet,source='HEBI SDK',name=N))
         except Exception as e:
             with self.lock:
                 if not stop.is_set():
+                    self.follow.port=None
                     self.follow.stop('HEBI disconnected')
                     self.state['error']='HEBI: '+str(e)
     def read_ati(self,stop,ip):
@@ -225,6 +235,7 @@ class Bench:
             if self.files:raise ValueError('Stop logging first')
             for event in self.workers:event.set()
             self.workers.clear()
+            self.follow.port=None
             self.group=None
             self.reset()
             self.state['mode']=mode

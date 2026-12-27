@@ -33,7 +33,7 @@ class Page(BaseHTTPRequestHandler):
             with b.lock:
                 op=a['op']
                 if op=='heartbeat':
-                    if a.get('owner')==getattr(b,'owner',None):b.lease=time.monotonic()+2.
+                    if a.get('owner') and a['owner']==getattr(b,'owner',None) and time.monotonic()<b.lease:b.lease=time.monotonic()+2.
                 elif op in ('stop','clear','estop','ready','enable','hardware','anchor','release'):
                     if op not in ('stop','clear','estop','release'):
                         if not a.get('owner'):raise ValueError('Missing operator session')

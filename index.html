@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:0;background:#eef3f6;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:#173247}header{background:#102e42;color:white;padding:17px 4%;display:flex;align-items:center;gap:24px}header strong{font-size:21px}header span{color:#91ded0;margin-left:auto}main{max-width:1380px;margin:22px auto;padding:0 3%}section{background:white;padding:18px 21px;border-radius:14px;border:1px solid #dce6eb;margin-bottom:15px}h2{font-size:16px;margin:0 0 12px}button,input,select{font:inherit;color:inherit;border:1px solid #cbdbe2;border-radius:7px;padding:8px 11px;background:white}button{cursor:pointer;font-weight:600}button:hover{border-color:#007969}button.on{color:white;background:#08786d;border-color:#08786d}button.rec{background:#aa363b;color:white}button:disabled,fieldset:disabled{opacity:.5;cursor:default}.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}.note,small{color:#526f82;font-size:13px;overflow-wrap:anywhere}canvas{background:#f2f7fa;width:100%;display:block;border-radius:9px;touch-action:none}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:6px;border-bottom:1px solid #eaf0f3}td:first-child,th:first-child{text-align:left}tbody tr:last-child{background:#fce9ef}fieldset{border:0;padding:0;margin:0}label{display:block;margin:10px 0 5px}input[type=range]{width:100%;accent-color:#00796c;padding:0}output{float:right;color:#00796c}#alert{color:#a12c30}#xyz{font-weight:600;color:#126a69;margin-left:auto}#atiData{white-space:pre-wrap}#modeNote{color:#b5511e}#path{user-select:all} @media(max-width:920px){.split{grid-template-columns:1fr}main{padding:0 10px}section{overflow:auto}}
 </style>
 <header><strong>J-SNAKE　/　示教台</strong>16 DOF<span id="status">正在连接本机服务</span></header>
-<main><section><div class="line"><button id="sim" onclick="mode('sim')">MuJoCo 模拟</button><button id="archive" onclick="mode('archive')">实机记录回放</button><button id="live" onclick="mode('live')">连接实机 · 只读</button><button onclick="mode('off')">断开采集</button><span id="modeNote"></span></div>
+<main><section><div class="line"><button id="sim" onclick="mode('sim')">MuJoCo 模拟</button><button id="archive" onclick="mode('archive')">实机记录回放</button><button id="live" onclick="mode('live')">连接实机 · 默认只读</button><button onclick="mode('off')">断开采集</button><span id="modeNote"></span></div>
 <div class="line"><label>HEBI Family　<input id="family" value="J-Snake" size="10"></label><label>ATI IPv4　<input id="ips" size="32" placeholder="多个传感器用英文逗号分隔"></label><small>UDP 49152</small></div><div id="alert" role="alert"></div></section>
 <div class="split"><div><section><div class="line"><h2>关节镜像 · JS-003 固定参考系</h2><span id="xyz"></span></div>
 <canvas id="screen" width="940" height="414"></canvas>
@@ -13,7 +13,7 @@
 <label>关节刚度 <output id="kv">3 Nm/rad</output><input type="range" id="K" min="0" max="30" step=".25" value="3"></label>
 <label>关节阻尼 <output id="dv">0.7 Nm·s/rad</output><input type="range" id="D" min=".1" max="4" step=".05" value=".7"></label>
 <div class="line"><label><input id="gc" type="checkbox" checked> 重力与偏置补偿</label><button onclick="send({op:'reset'})">复位</button></div></fieldset>
-<p class="note">按住红点拖动，在当前平面施加模拟牵引力。松开后参考姿态停止更新。实机模式无电机命令。</p></section>
+<p class="note">按住红点拖动，在当前平面施加模拟牵引力。松开后参考姿态停止更新。实机 POS 模式可发位置。</p></section>
 <section><h2>数据记录</h2><div class="line"><button id="hebi" onclick="record('hebi')">HEBI</button><span id="hc"></span></div><br><div class="line"><button id="ati" onclick="record('ati')">ATI</button><span id="ac"></span></div><p class="note" id="path"></p><small>切换模式或退出前先停止录制。关闭网页不会终止后台采集。</small></section>
 <section><h2>ATI · 传感器原始计数</h2><div id="atiData" class="note"></div></section></div></div></main>
 <script>
@@ -36,7 +36,7 @@ function paint(){
  let live=s.mode=='live',sim=s.mode=='sim'
  $('controls').disabled=!sim
  for(let m of ['sim','archive','live'])$(m).className=s.mode==m?'on':''
- $('modeNote').textContent=live?'只读 · 手拉前勿假设电机已柔顺':sim?'理想固定 · 不下发实机命令':''
+ $('modeNote').textContent=live?'Live · POS 可驱动电机':sim?'理想固定 · 不下发实机命令':''
  $('status').textContent=s.ts?s.hebi+(s.age>.35?' · 数据过期':' · '+Math.round(1000*s.age)+' ms'):'等待数据'
  $('alert').textContent=err||s.error
  $('path').textContent=s.folder

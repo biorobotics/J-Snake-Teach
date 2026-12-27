@@ -27,6 +27,9 @@ class Following:
         self.params=DEFAULT.copy()
         self.anchor={}
         self.cmd={}
+        self.port=None
+        self.hardware=False
+        self.sent={}
         self.reset_source()
     def reset_source(self):
         if self.s in ('S1','S2') or self.anchor:self.stop('Source changed')
@@ -42,6 +45,8 @@ class Following:
         if hasattr(self,'on_event'):self.on_event(self.events[-1])
     def stop(self,reason):
         self.s='S3'
+        self.hardware=False
+        self.sent.clear()
         self.cmd.clear()
         self.anchor.clear()
         self.event(reason)
@@ -53,14 +58,15 @@ class Following:
     def request(self,a,now):
         op=a['op']
         if op=='stop':return self.stop('Stopped by operator')
-        if op=='estop':return self.stop('Emergency input (shadow)')
+        if op=='estop':return self.stop('Operator stop')
         if op=='clear':
             self.stop('Read only')
             self.s='S0'
             self.selected=[]
             self.event('Read only')
             return
-        if op=='hardware' or a.get('mode')=='hardware':raise ValueError(GATE)
+        hardware=a.get('mode')=='hardware'
+        if op=='hardware' or hardware and (not self.port or op!='ready'):raise ValueError(GATE)
         if op=='release':
             self.anchor.pop(a['joint'],None)
             self.event('Anchor released '+a['joint'])
@@ -74,21 +80,24 @@ class Following:
             self.anchor[name]=dict(kind=kind,value=val)
             self.event('Anchor preview '+name)
             return
-        if op=='ready' and self.s=='S0' and a.get('mode')=='shadow':
+        if op=='ready' and self.s=='S0' and a.get('mode') in ('shadow','hardware'):
             names=a['selected']
             if not names or len(set(names))!=len(names) or not set(names)<=set(ARM):raise ValueError('Select Reaching joints only')
             p={k:float(a['params'][k]) for k in DEFAULT}
             if not all(math.isfinite(v) for v in p.values()) or not (0<p['alpha']<=1 and 0<=p['deadband']<p['error']<=math.pi and 0<p['position']<=1.5708 and 0<p['velocity']<=10 and 0<p['increment']<=.25):raise ValueError('Invalid limits')
             if any(abs(self.q[k])>p['position'] for k in names):raise ValueError('Initial position outside range')
+            if hardware and (set(names)!=set(self.port.names) or p['velocity']>self.port.speed or p['increment']>.012 or p['error']>.2):
+                raise ValueError('Check hardware joint list and limits')
+            self.hardware=hardware
             self.selected=list(names)
             self.params=p
             self.cmd={k:self.q[k] for k in names}
             self.s='S1'
-            self.event('Shadow ready')
+            self.event('Position ready' if hardware else 'Shadow ready')
         elif op=='enable' and self.s=='S1':
             self.cmd={k:self.q[k] for k in self.selected}
             self.s='S2'
-            self.event('Shadow following')
+            self.event('HEBI POSITION' if self.hardware else 'Shadow following')
         else:raise ValueError('Invalid transition')
     def feed(self,f,now):
         self.check(now)
@@ -130,7 +139,7 @@ class Following:
     def snapshot(self):
         return dict(state=self.s,reason=self.reason,seq=self.seq,source_s=self.stamp,
                     selected=[n in self.selected for n in N],names=N,params=self.params,
-                    shadow=dict(self.cmd),sent={},anchor=dict(self.anchor),events=list(self.events),
+                    shadow=dict(self.cmd),sent=dict(self.sent),hardware=self.hardware,available=self.port is not None,anchor=dict(self.anchor),events=list(self.events),
                     velocity=dict(self.dq),hz=(len(self.times)-1)/max(.00001,self.times[-1]-self.times[0]) if len(self.times)>1 else 0)
 
 def export(path):

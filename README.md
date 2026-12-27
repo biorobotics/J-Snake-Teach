@@ -1,5 +1,5 @@
 # J-Snake Teach
-Internal laboratory use. The old Studio is independent. The web page runs on 127.0.0.1:28717 and opens in simulation. No ROS or Tk dependency. No motor output, mode switch, tare or gain writes to hardware. Disconnect stops local readers only.
+Internal laboratory use. The old Studio is independent. The web page runs on 127.0.0.1:28717 and opens in simulation. No ROS or Tk dependency. Experimental HEBI Position output is disabled by default. Read [POS](POS.md) before use. No gains or torque commands. Disconnect stops local readers only.
 
 Ubuntu 22.04 with Python 3.10
 ```

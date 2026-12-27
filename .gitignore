@@ -8,3 +8,4 @@ feedback_logs/
 .env*
 *.npz
 *.zip
+hardware.local.json

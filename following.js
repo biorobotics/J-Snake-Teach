@@ -15,10 +15,10 @@ dialog input[type=number]{width:100px}summary{cursor:pointer;color:#0d635b;font-
 #faultStop{background:#ab2d39;color:white}
 </style>
 <div class="line"><h2 style="margin:0">位置跟随</h2>
-<select id="pfMode"><option value="readonly">只读</option><option value="shadow">Shadow Following · 影子跟随</option><option disabled>Hardware Following · 未验证，锁定</option></select>
+<select id="pfMode"><option value="readonly">只读</option><option value="shadow">Shadow Following · 影子跟随</option><option value="hardware" disabled>HEBI Position · POS</option></select>
 <span id="pf"></span><button id="anchorOpen" style="margin-left:auto">Anchor 独立窗口</button>
-<button id="faultStop" onclick="send({op:'estop'})">紧急停止预览</button></div>
-<div class="note">仅计算位置目标，不发送电机命令。停止预览不能替代实机急停。</div>
+<button id="faultStop" onclick="send({op:'estop'})">停止发送 / Stop TX</button></div>
+<div class="note">HEBI Position 会发送关节位置。软件停止不能替代硬件急停。</div>
 <fieldset id="settings" disabled><div id="params">${limits.map(([k,n,v])=>'<label>'+n+'<input type="number" step="any" id="f_'+k+'" value="'+v+'"></label>').join('')}</div>
 <div class="line"><b>Reaching</b><button id="all">全选可用关节</button><button id="none">清空</button></div><div id="jointlist"></div></fieldset>
 <div class="line" style="margin-top:10px">
@@ -48,16 +48,17 @@ $('all').onclick=()=>picks().forEach(e=>e.checked=true)
 $('none').onclick=()=>picks().forEach(e=>e.checked=false)
 $('pfMode').onchange=()=>{if($('pfMode').value=='readonly')send({op:'clear'})}
 $('ready').onclick=()=>send({op:'ready',mode:$('pfMode').value,selected:picks().filter(e=>e.checked).map(e=>e.value),params:Object.fromEntries(limits.map(([k])=>[k,$('f_'+k).valueAsNumber*(k=='alpha'?1:rad)]))})
-$('enable').onclick=()=>send({op:'enable'})
+$('enable').onclick=()=>{if(!s.following.hardware||confirm('Send live joint positions? 确认发送实机位置？'))send({op:'enable'})}
 $('stop').onclick=()=>send({op:'stop'})
 $('clear').onclick=()=>{$('pfMode').value='readonly';send({op:'clear'})}
 $('demoLog').onclick=()=>record('hebi')
 function updatePF(){
  const f=s.following,live=s.age<=.1,active=f.state=='S1'||f.state=='S2'
  if(!picks().length)setupJoints(f.names)
- if(active)$('pfMode').value='shadow'
+ $('pfMode').querySelector('[value=hardware]').disabled=!f.available
+ if(active)$('pfMode').value=f.hardware?'hardware':'shadow'
  $('pfMode').disabled=active
- $('settings').disabled=$('pfMode').value!='shadow'||f.state!='S0'
+ $('settings').disabled=$('pfMode').value=='readonly'||f.state!='S0'
  $('ready').disabled=$('settings').disabled||!live||!picks().some(e=>e.checked)
  $('enable').disabled=f.state!='S1'||!live
  $('pf').className=f.state=='S3'?'fault':''
@@ -73,6 +74,7 @@ function updatePF(){
  $('set'+n).textContent=a?(a.kind=='pos'?deg(a.value)+'°':a.value.toFixed(3)+' Nm'):'—'
  }
  let state=i>=12?'Anchor':active&&f.selected[i]?f.state=='S1'?'准备':'跟随':'排除'
+ if(f.sent[n]!=null)state='POS TX '+deg(f.sent[n])+'°'
  let lim=f.selected[i]?f.params.position/rad:90
  return '<tr>'+[n,q?.toFixed(2)??'—',deg(v),v==null?'—':(q-v/rad).toFixed(2),deg(f.velocity[n]),state,!live?'过期':Math.abs(q)>lim?'超限':f.state=='S3'&&f.reason.startsWith(n)?'停止':'范围内'].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
  }).join('')
@@ -90,7 +92,7 @@ const map={
  "正在连接本机服务": "Connecting to local service",
  "MuJoCo 模拟": "MuJoCo simulation",
  "实机记录回放": "Hardware log replay",
- "连接实机 · 只读": "Connect hardware · Read only",
+ "连接实机 · 默认只读": "Connect hardware · Initially read only",
  "断开采集": "Disconnect",
  "多个传感器用英文逗号分隔": "Comma-separated IP addresses",
  "关节镜像 · JS-003 固定参考系": "Joint view · Fixed JS-003 frame",
@@ -105,12 +107,12 @@ const map={
  "关节阻尼": "Joint damping",
  "重力与偏置补偿": "Gravity and bias compensation",
  "复位": "Reset",
- "按住红点拖动，在当前平面施加模拟牵引力。松开后参考姿态停止更新。实机模式无电机命令。": "Drag the red dot to apply a simulated pull in the selected plane. Release to freeze the reference pose. Hardware mode sends no motor commands.",
+ "按住红点拖动，在当前平面施加模拟牵引力。松开后参考姿态停止更新。实机 POS 模式可发位置。": "Drag the red dot to apply a simulated pull in the selected plane. Release to freeze the reference pose. POS can actuate hardware.",
  "数据记录": "Data logging",
  "切换模式或退出前先停止录制。关闭网页不会终止后台采集。": "Stop logging before switching modes or exiting. Closing this page leaves logging active.",
  "ATI · 传感器原始计数": "ATI · Raw sensor counts",
  "本机服务不可用": "Local service unavailable",
- "只读 · 手拉前勿假设电机已柔顺": "Read only · Do not assume the motors are compliant",
+ "Live · POS 可驱动电机": "Live · POS can actuate motors",
  "理想固定 · 不下发实机命令": "Fixed base · No motor commands",
  "数据过期": "Stale data",
  "等待数据": "Waiting for data",
@@ -136,8 +138,8 @@ const map={
  "Shadow Following · 影子跟随": "Shadow Following",
  "Hardware Following · 未验证，锁定": "Hardware Following · Locked, unverified",
  "Anchor 独立窗口": "Anchor panel",
- "紧急停止预览": "Stop preview now",
- "仅计算位置目标，不发送电机命令。停止预览不能替代实机急停。": "Targets are calculated locally. No motor commands are sent. Stopping the preview does not stop the robot.",
+ "停止发送 / Stop TX": "Stop TX",
+ "HEBI Position 会发送关节位置。软件停止不能替代硬件急停。": "HEBI Position sends real position commands. Software stop is not an emergency stop.",
  "全选可用关节": "Select all eligible joints",
  "清空": "Clear",
  "① 准备示教": "1. Prepare",

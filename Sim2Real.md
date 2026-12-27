@@ -1,3 +1,5 @@
+> **Shadow mode only / 本文仅适用于默认只读和预览模式。** For optional live output see [POS](POS.md).
+
 # J-Snake Teach · Position Following
 
 Run the backend on the HEBI host. Use Start_Teach.cmd on Windows, or activate the environment in README.md and run sh launch.sh on Ubuntu. Open http://127.0.0.1:28717. This version has no motor publisher. The emergency button stops previews only. Hardware Following is disabled on both the server and page.
