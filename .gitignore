@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+feedback_logs/
+*.jsonl
+*.hebilog
+*.log
+*.csv
+.env*
+*.npz
+*.zip

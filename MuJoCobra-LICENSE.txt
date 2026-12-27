@@ -1,0 +1,54 @@
+MuJoCobra Internal-Use License
+
+Copyright (c) 2026 Carnegie Mellon University, Biorobotics Lab. All rights reserved.
+
+MuJoCobra (this repository: its code, documentation, robot files, results and media; together,
+"the Software") is confidential. It belongs to the Biorobotics Lab at Carnegie Mellon University
+("the Lab"). This is not an open-source license.
+
+1. Who may use the Software.
+   Members of the Lab, and people the Lab has given access to this repository (for example,
+   collaborators added to it on GitHub), may use, copy and change the Software for research and
+   teaching done in or with the Lab.
+
+2. What is not allowed without written permission from the Lab:
+   a. giving, sending or showing the Software, or any part of it, to anyone who does not have
+      access to this repository;
+   b. publishing the Software or any part of it, for example in a public or personal repository,
+      a package index, a paper's supplementary material, a website, or a public cloud service;
+   c. using the Software for commercial purposes;
+   d. removing or changing this notice.
+
+3. Robot files.
+   The files in mujocobra/assets/snakelib/ come from the Lab's private snakelib repository. They
+   are confidential Lab material, under the same terms as the rest of the Software.
+
+4. Research results.
+   You may publish research results that you make with the Software, such as numbers, figures,
+   videos and descriptions of methods, under the Lab's usual rules for publications. Publishing
+   the Software itself, or its files, is covered by section 2.
+
+5. Code from other projects.
+   Some parts of the Software come from other projects and keep their own licenses. They are
+   listed in THIRD_PARTY_NOTICES.md. Nothing in this license limits the rights those licenses
+   give.
+
+6. Contributions.
+   By contributing to the Software (for example, with a pull request), you agree that the Lab may
+   use, change and distribute your contribution as part of the Software, under this license or
+   any other license the Lab chooses later, including an open-source license.
+
+7. When your access ends.
+   If you leave the Lab or your access to this repository is removed, stop using the Software and
+   delete your copies of it, unless the Lab agrees otherwise in writing.
+
+8. No warranty.
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+   BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+   NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS, THE LAB OR CARNEGIE MELLON UNIVERSITY BE LIABLE
+   FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+   ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+If you find a copy of the Software outside the Lab, or have questions about these terms, contact
+the maintainer, Dean Zadok (dzadok@andrew.cmu.edu).

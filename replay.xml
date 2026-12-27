@@ -1,0 +1,122 @@
+<mujoco model="mujocobra_j-flat-sidewinding">
+  <compiler angle="radian" meshdir="STL" />
+
+  <visual>
+    <global offwidth="1280" offheight="720" />
+    <headlight ambient="0.35 0.35 0.35" />
+  </visual>
+
+  <asset>
+    <texture type="2d" colorspace="auto" name="grid" builtin="checker" mark="edge" rgb1="0.1 0.2 0.3" rgb2="0.2 0.3 0.4" markrgb="0.8 0.8 0.8" width="300" height="300" />
+    <texture type="skybox" colorspace="auto" builtin="gradient" rgb1="0.93 0.96 1" rgb2="0.93 0.96 1" width="512" height="3072" />
+    <material name="grid" texture="grid" texuniform="true" reflectance="0.2" />
+    <mesh name="J_module" content_type="model/stl" file="J_module.STL" scale="0.001 0.001 0.001" inertia="shell" />
+    <mesh name="J_tail" content_type="model/stl" file="J_tail.STL" scale="0.001 0.001 0.001" inertia="shell" />
+  </asset>
+
+  <worldbody>
+    <light name="sun" pos="0 0 6" type="directional" />
+    <body name="head_link" pos="0 0 0.03" quat="0 0 0 -1">
+      <inertial pos="-0.05128 0 0" quat="0.543319 0.456684 0.459881 0.533624" mass="0.16" diaginertia="9.28903e-05 9.12635e-05 4.84144e-05" />
+      <joint name="root" type="free" />
+      <geom name="J_standin_head" size="0.029 0.03" pos="-0.05128 0 0" quat="0.707107 0 -0.707107 0" type="cylinder" contype="0" conaffinity="0" group="1" rgba="0.02 0.54 0.68 1" />
+      <camera name="head" quat="0.5 0.5 0.5 0.5" pos="-0.0823 0 0" fovy="75" />
+      <body name="JS-020_link">
+        <inertial pos="0.01849 -0.002118 -0.00281" quat="-0.127366 0.580171 -0.236315 0.768983" mass="0.25" diaginertia="0.000184292 0.000177599 8.26171e-05" />
+        <joint name="JS-020" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+        <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.02 0.54 0.68 1" density="0" mesh="J_module" />
+        <site name="imu_JS-020" size="0.004" pos="0.01614 -0.01359 -0.02251" quat="0.5 0.5 -0.5 -0.5" group="4" rgba="0.2 0.8 1 1" />
+        <body name="JS-019_link" pos="0.072 0 0" quat="0.707107 0.707107 0 0">
+          <inertial pos="0.01849 -0.002118 -0.00281" quat="-0.127366 0.580171 -0.236315 0.768983" mass="0.25" diaginertia="0.000184292 0.000177599 8.26171e-05" />
+          <joint name="JS-019" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+          <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.02 0.54 0.68 1" density="0" mesh="J_module" />
+          <site name="imu_JS-019" size="0.004" pos="0.01614 -0.01359 -0.02251" quat="0.5 0.5 -0.5 -0.5" group="4" rgba="0.2 0.8 1 1" />
+          <body name="JS-017_link" pos="0.072 0 0" quat="0.707107 0.707107 0 0">
+            <inertial pos="0.01849 -0.002118 -0.00281" quat="-0.127366 0.580171 -0.236315 0.768983" mass="0.25" diaginertia="0.000184292 0.000177599 8.26171e-05" />
+            <joint name="JS-017" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+            <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.02 0.54 0.68 1" density="0" mesh="J_module" />
+            <site name="imu_JS-017" size="0.004" pos="0.01614 -0.01359 -0.02251" quat="0.5 0.5 -0.5 -0.5" group="4" rgba="0.2 0.8 1 1" />
+            <body name="JS-016_link" pos="0.072 0 0" quat="0.707107 0.707107 0 0">
+              <inertial pos="0.01849 -0.002118 -0.00281" quat="-0.127366 0.580171 -0.236315 0.768983" mass="0.25" diaginertia="0.000184292 0.000177599 8.26171e-05" />
+              <joint name="JS-016" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+              <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.02 0.54 0.68 1" density="0" mesh="J_module" />
+              <site name="imu_JS-016" size="0.004" pos="0.01614 -0.01359 -0.02251" quat="0.5 0.5 -0.5 -0.5" group="4" rgba="0.2 0.8 1 1" />
+              <body name="JS-015_link" pos="0.072 0 0" quat="0.707107 0.707107 0 0">
+                <inertial pos="0.01849 -0.002118 -0.00281" quat="-0.127366 0.580171 -0.236315 0.768983" mass="0.25" diaginertia="0.000184292 0.000177599 8.26171e-05" />
+                <joint name="JS-015" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+                <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.02 0.54 0.68 1" density="0" mesh="J_module" />
+                <site name="imu_JS-015" size="0.004" pos="0.01614 -0.01359 -0.02251" quat="0.5 0.5 -0.5 -0.5" group="4" rgba="0.2 0.8 1 1" />
+                <body name="JS-014_link" pos="0.072 0 0" quat="0.707107 0.707107 0 0">
+                  <inertial pos="0.01849 -0.002118 -0.00281" quat="-0.127366 0.580171 -0.236315 0.768983" mass="0.25" diaginertia="0.000184292 0.000177599 8.26171e-05" />
+                  <joint name="JS-014" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+                  <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.02 0.54 0.68 1" density="0" mesh="J_module" />
+                  <site name="imu_JS-014" size="0.004" pos="0.01614 -0.01359 -0.02251" quat="0.5 0.5 -0.5 -0.5" group="4" rgba="0.2 0.8 1 1" />
+                  <body name="JS-013_link" pos="0.072 0 0" quat="0.707107 0.707107 0 0">
+                    <inertial pos="0.01849 -0.002118 -0.00281" quat="-0.127366 0.580171 -0.236315 0.768983" mass="0.25" diaginertia="0.000184292 0.000177599 8.26171e-05" />
+                    <joint name="JS-013" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+                    <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.02 0.54 0.68 1" density="0" mesh="J_module" />
+                    <site name="imu_JS-013" size="0.004" pos="0.01614 -0.01359 -0.02251" quat="0.5 0.5 -0.5 -0.5" group="4" rgba="0.2 0.8 1 1" />
+                    <body name="JS-011_link" pos="0.072 0 0" quat="0.707107 0.707107 0 0">
+                      <inertial pos="0.01849 -0.002118 -0.00281" quat="-0.127366 0.580171 -0.236315 0.768983" mass="0.25" diaginertia="0.000184292 0.000177599 8.26171e-05" />
+                      <joint name="JS-011" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+                      <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.02 0.54 0.68 1" density="0" mesh="J_module" />
+                      <site name="imu_JS-011" size="0.004" pos="0.01614 -0.01359 -0.02251" quat="0.5 0.5 -0.5 -0.5" group="4" rgba="0.2 0.8 1 1" />
+                      <body name="JS-008_link" pos="0.072 0 0" quat="0.707107 0.707107 0 0">
+                        <inertial pos="0.01849 -0.002118 -0.00281" quat="-0.127366 0.580171 -0.236315 0.768983" mass="0.25" diaginertia="0.000184292 0.000177599 8.26171e-05" />
+                        <joint name="JS-008" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+                        <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.02 0.54 0.68 1" density="0" mesh="J_module" />
+                        <site name="imu_JS-008" size="0.004" pos="0.01614 -0.01359 -0.02251" quat="0.5 0.5 -0.5 -0.5" group="4" rgba="0.2 0.8 1 1" />
+                        <body name="JS-007_link" pos="0.072 0 0" quat="0.707107 0.707107 0 0">
+                          <inertial pos="0.01849 -0.002118 -0.00281" quat="-0.127366 0.580171 -0.236315 0.768983" mass="0.25" diaginertia="0.000184292 0.000177599 8.26171e-05" />
+                          <joint name="JS-007" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+                          <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.02 0.54 0.68 1" density="0" mesh="J_module" />
+                          <site name="imu_JS-007" size="0.004" pos="0.01614 -0.01359 -0.02251" quat="0.5 0.5 -0.5 -0.5" group="4" rgba="0.2 0.8 1 1" />
+                          <body name="JS-006_link" pos="0.072 0 0" quat="0.707107 0.707107 0 0">
+                            <inertial pos="0.01849 -0.002118 -0.00281" quat="-0.127366 0.580171 -0.236315 0.768983" mass="0.25" diaginertia="0.000184292 0.000177599 8.26171e-05" />
+                            <joint name="JS-006" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+                            <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.02 0.54 0.68 1" density="0" mesh="J_module" />
+                            <site name="imu_JS-006" size="0.004" pos="0.01614 -0.01359 -0.02251" quat="0.5 0.5 -0.5 -0.5" group="4" rgba="0.2 0.8 1 1" />
+                            <body name="JS-004_link" pos="0.072 0 0" quat="0.707107 0.707107 0 0">
+                              <inertial pos="0.01849 -0.002118 -0.00281" quat="-0.127366 0.580171 -0.236315 0.768983" mass="0.25" diaginertia="0.000184292 0.000177599 8.26171e-05" />
+                              <joint name="JS-004" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+                              <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.02 0.54 0.68 1" density="0" mesh="J_module" />
+                              <site name="imu_JS-004" size="0.004" pos="0.01614 -0.01359 -0.02251" quat="0.5 0.5 -0.5 -0.5" group="4" rgba="0.2 0.8 1 1" />
+                              <body name="JS-003_link" pos="0.072 0 0" quat="0.707107 0.707107 0 0">
+                                <inertial pos="0.01849 -0.002118 -0.00281" quat="-0.127366 0.580171 -0.236315 0.768983" mass="0.25" diaginertia="0.000184292 0.000177599 8.26171e-05" />
+                                <joint name="JS-003" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+                                <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.93 0.48 0.12 1" density="0" mesh="J_module" />
+                                <site name="imu_JS-003" size="0.004" pos="0.01614 -0.01359 -0.02251" quat="0.5 0.5 -0.5 -0.5" group="4" rgba="0.2 0.8 1 1" />
+                                <body name="JS-002_link" pos="0.072 0 0" quat="0.707107 0.707107 0 0">
+                                  <inertial pos="0.01849 -0.002118 -0.00281" quat="-0.127366 0.580171 -0.236315 0.768983" mass="0.25" diaginertia="0.000184292 0.000177599 8.26171e-05" />
+                                  <joint name="JS-002" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+                                  <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.93 0.48 0.12 1" density="0" mesh="J_module" />
+                                  <site name="imu_JS-002" size="0.004" pos="0.01614 -0.01359 -0.02251" quat="0.5 0.5 -0.5 -0.5" group="4" rgba="0.2 0.8 1 1" />
+                                  <body name="JS-001_link" pos="0.072 0 0" quat="0.707107 0.707107 0 0">
+                                    <inertial pos="0.01849 -0.002118 -0.00281" quat="-0.127366 0.580171 -0.236315 0.768983" mass="0.25" diaginertia="0.000184292 0.000177599 8.26171e-05" />
+                                    <joint name="JS-001" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+                                    <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.93 0.48 0.12 1" density="0" mesh="J_module" />
+                                    <site name="imu_JS-001" size="0.004" pos="0.01614 -0.01359 -0.02251" quat="0.5 0.5 -0.5 -0.5" group="4" rgba="0.2 0.8 1 1" />
+                                    <body name="JTA-001_link" pos="0.072 0 0" quat="0.707107 0.707107 0 0">
+                                        <inertial pos="0.030474 0 -0.00178" quat="0.548035 0.446831 0.44683 0.548035" mass="0.149" diaginertia="7.9112e-05 7.83173e-05 3.9169e-05" />
+                                        <joint name="JTA-001" range="-1.5708 1.5708" actuatorfrcrange="-7 7" damping="0.1" frictionloss="0.2" axis="0 0 -1" />
+                                      <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.93 0.48 0.12 1" density="0" mesh="J_tail" />
+                                        </body>
+                                    </body>
+                                </body>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  </mujoco>

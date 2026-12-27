@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>J-Snake · 示教台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:#173247}header{background:#102e42;color:white;padding:17px 4%;display:flex;align-items:center;gap:24px}header strong{font-size:21px}header span{color:#91ded0;margin-left:auto}main{max-width:1380px;margin:22px auto;padding:0 3%}section{background:white;padding:18px 21px;border-radius:14px;border:1px solid #dce6eb;margin-bottom:15px}h2{font-size:16px;margin:0 0 12px}button,input,select{font:inherit;color:inherit;border:1px solid #cbdbe2;border-radius:7px;padding:8px 11px;background:white}button{cursor:pointer;font-weight:600}button:hover{border-color:#007969}button.on{color:white;background:#08786d;border-color:#08786d}button.rec{background:#aa363b;color:white}button:disabled,fieldset:disabled{opacity:.5;cursor:default}.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}.note,small{color:#526f82;font-size:13px;overflow-wrap:anywhere}canvas{background:#f2f7fa;width:100%;display:block;border-radius:9px;touch-action:none}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:6px;border-bottom:1px solid #eaf0f3}td:first-child,th:first-child{text-align:left}tbody tr:last-child{background:#fce9ef}fieldset{border:0;padding:0;margin:0}label{display:block;margin:10px 0 5px}input[type=range]{width:100%;accent-color:#00796c;padding:0}output{float:right;color:#00796c}#alert{color:#a12c30}#xyz{font-weight:600;color:#126a69;margin-left:auto}#atiData{white-space:pre-wrap}#modeNote{color:#b5511e}#path{user-select:all} @media(max-width:920px){.split{grid-template-columns:1fr}main{padding:0 10px}section{overflow:auto}}
+</style>
+<header><strong>J-SNAKE　/　示教台</strong>16 DOF<span id="status">正在连接本机服务</span></header>
+<main><section><div class="line"><button id="sim" onclick="mode('sim')">MuJoCo 模拟</button><button id="archive" onclick="mode('archive')">实机记录回放</button><button id="live" onclick="mode('live')">连接实机 · 只读</button><button onclick="mode('off')">断开采集</button><span id="modeNote"></span></div>
+<div class="line"><label>HEBI Family　<input id="family" value="J-Snake" size="10"></label><label>ATI IPv4　<input id="ips" size="32" placeholder="多个传感器用英文逗号分隔"></label><small>UDP 49152</small></div><div id="alert" role="alert"></div></section>
+<div class="split"><div><section><div class="line"><h2>关节镜像 · JS-003 固定参考系</h2><span id="xyz"></span></div>
+<canvas id="screen" width="940" height="414"></canvas>
+<div class="line" style="margin-top:10px"><select id="plane"><option>XZ</option><option>XY</option><option>YZ</option></select><small>橙色为尾部，粉色为 JS-004，红点为蛇头质心</small></div></section>
+<section><h2>锚定段与下游关节</h2><table><thead><tr><th>模块</th><th>角度 °</th><th>力矩 Nm</th><th>|a| m/s²</th><th>|ω| rad/s</th></tr></thead><tbody id="body"></tbody></table><div class="note">IMU 显示传感器模长。缺失值显示为 —，不判定滑移。</div></section></div>
+<div><section><h2>随动示教 · 仅仿真</h2><fieldset id="controls" disabled>
+<label>关节刚度 <output id="kv">3 Nm/rad</output><input type="range" id="K" min="0" max="30" step=".25" value="3"></label>
+<label>关节阻尼 <output id="dv">0.7 Nm·s/rad</output><input type="range" id="D" min=".1" max="4" step=".05" value=".7"></label>
+<div class="line"><label><input id="gc" type="checkbox" checked> 重力与偏置补偿</label><button onclick="send({op:'reset'})">复位</button></div></fieldset>
+<p class="note">按住红点拖动，在当前平面施加模拟牵引力。松开后参考姿态停止更新。实机模式无电机命令。</p></section>
+<section><h2>数据记录</h2><div class="line"><button id="hebi" onclick="record('hebi')">HEBI</button><span id="hc"></span></div><br><div class="line"><button id="ati" onclick="record('ati')">ATI</button><span id="ac"></span></div><p class="note" id="path"></p><small>切换模式或退出前先停止录制。关闭网页不会终止后台采集。</small></section>
+<section><h2>ATI · 传感器原始计数</h2><div id="atiData" class="note"></div></section></div></div></main>
+<script>
+const $=id=>document.getElementById(id),c=$('screen'),ctx=c.getContext('2d')
+let s,head,drag=null,axes=[0,2],scale=570,err=''
+async function send(a){try{let r=await fetch('/action',{method:'POST',body:JSON.stringify({...a,owner:window.operatorId})});err=(await r.json()).error||''}catch{err='本机服务不可用'}}
+function mode(m){drag=null;send({op:'mode',mode:m,family:$('family').value,ips:$('ips').value})}
+function record(k){send({op:k,on:!s.logs.includes(k)})}
+function gains(){let K=+$('K').value,D=+$('D').value;$('kv').value=K+' Nm/rad';$('dv').value=D+' Nm·s/rad';send({op:'gains',K,D,gc:$('gc').checked})}
+for(let id of ['K','D','gc'])$(id).onchange=gains
+function line(a,b,color,w){ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineWidth=w;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke()}
+function pos(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*940/r.width,(e.clientY-r.top)*414/r.height]}
+c.onpointerdown=e=>{if(s?.mode=='sim'&&head&&Math.hypot(...pos(e).map((v,i)=>v-head[i]))<32){c.setPointerCapture(e.pointerId);drag=pos(e)}}
+c.onpointermove=e=>{if(drag)drag=pos(e)}
+c.onlostpointercapture=c.onpointercancel=c.onpointerup=()=>{if(drag){drag=null;send({op:'pull',force:[0,0,0]})}}
+setInterval(()=>{if(drag&&head){let f=[0,0,0];axes.forEach((k,i)=>f[k]=Math.max(-4,Math.min(4,(drag[i]-head[i])*(i?-.018:.018))));send({op:'pull',force:f})}},60)
+const fmt=v=>v==null?'—':v.toFixed(3)
+function paint(){
+ if(typeof updatePF==='function')updatePF()
+ let live=s.mode=='live',sim=s.mode=='sim'
+ $('controls').disabled=!sim
+ for(let m of ['sim','archive','live'])$(m).className=s.mode==m?'on':''
+ $('modeNote').textContent=live?'只读 · 手拉前勿假设电机已柔顺':sim?'理想固定 · 不下发实机命令':''
+ $('status').textContent=s.ts?s.hebi+(s.age>.35?' · 数据过期':' · '+Math.round(1000*s.age)+' ms'):'等待数据'
+ $('alert').textContent=err||s.error
+ $('path').textContent=s.folder
+ for(let k of ['hebi','ati']){
+ let b=$(k),on=s.logs.includes(k)
+ b.disabled=!on&&(k=='hebi'?(!s.ts||s.age>.35):!Object.keys(s.ati).length)
+ b.className=on?'rec':''
+ b.textContent=(on?'停止 ':'开始 ')+(sim?(k=='ati'?'模拟拉力':'模拟关节'):k.toUpperCase())
+ $(k=='ati'?'ac':'hc').textContent=(s.count[k]||0)+' 帧'}
+ $('atiData').textContent=Object.values(s.ati).map(a=>a.ip=='SIM'?'模拟蛇头力 N  '+a.head_force_N.map(fmt).join(' '):a.ip+' · '+((s.clock-a.monotonic_ns)>350000000?'过期':a.status?'异常 '+a.status:'正常')+'\n'+a.counts.join('  ')).join('\n')||'暂无 ATI 数据'
+ $('body').innerHTML=s.imu.map(r=>'<tr><td>'+r[0]+'</td>'+r.slice(1).map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('')
+ ctx.clearRect(0,0,940,414);head=null;$('xyz').textContent=''
+ if(!s.points.length)return
+ axes=Array.from($('plane').value,k=>'XYZ'.indexOf(k))
+ let pts=s.points.map(p=>[p[axes[0]],p[axes[1]]]),xx=pts.map(p=>p[0]),yy=pts.map(p=>p[1])
+ if(!drag){scale=Math.min(640,820/(Math.max(...xx)-Math.min(...xx)+.04),330/(Math.max(...yy)-Math.min(...yy)+.04));window.cx=(Math.max(...xx)+Math.min(...xx))/2;window.cy=(Math.max(...yy)+Math.min(...yy))/2}
+ const proj=p=>[470+(p[0]-window.cx)*scale,207-(p[1]-window.cy)*scale]
+ let o=proj([0,0])
+ for(let i=-15;i<=15;i++){let x=o[0]+i*scale*.1,y=o[1]+i*scale*.1;line([x,0],[x,414],'#dfe8ed',1);line([0,y],[940,y],'#dfe8ed',1)}
+ for(let i=1;i<pts.length;i++){let a=proj(pts[i-1]),b=proj(pts[i]);line(a,b,'#ffffff',23);line(a,b,i<=3?'#dd8739':i==4?'#df5383':'#128780',18)}
+ if(typeof drawPreview==='function')drawPreview(proj); head=proj(pts.at(-1));line(head,head,'#b82a48',22);if(drag)line(head,drag,'#b82a48',3)
+ ctx.font='18px sans-serif';ctx.fillStyle='#173247';ctx.fillText('100 mm  /  '+$('plane').value,18,28)
+ $('xyz').textContent='XYZ  '+s.points.at(-1).map(x=>(x*1000).toFixed(1)).join('  /  ')+' mm'
+}
+async function poll(){try{s=await (await fetch('/state')).json();paint()}catch{$('status').textContent='服务连接中断';$('controls').disabled=true;drag=null}setTimeout(poll,60)}poll()
+</script><script src="/following.js"></script></html>
+
+
